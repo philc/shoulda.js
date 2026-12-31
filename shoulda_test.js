@@ -61,6 +61,26 @@ context("assertions", () => {
     assert.equal([1], [1]);
   });
 
+  should("compare numbers with an absolute tolerance", () => {
+    assert.withinEpsilon(1e-12, 0.3, 0.1 + 0.2);
+    assert.withinEpsilon(0.01, 0, -0.005);
+    assert.throwsError(() => assert.withinEpsilon(0.5, 1, 1.5), "AssertionError");
+  });
+
+  should("scale a relative tolerance by the magnitude of the expected value", () => {
+    assert.withinFactor(0.01, -100, -100.5);
+    assert.withinFactor(0.01, 0, 0);
+    assert.throwsError(() => assert.withinFactor(0.01, 0, 0.001), "AssertionError");
+    assert.throwsError(() => assert.withinFactor(0.1, 10, 11), "AssertionError");
+  });
+
+  should("reject invalid tolerances and non-finite operands", () => {
+    assert.throwsError(() => assert.withinEpsilon(-1, 1, 1), "AssertionError");
+    assert.throwsError(() => assert.withinEpsilon(Infinity, 1, 2), "AssertionError");
+    assert.throwsError(() => assert.withinFactor(0.1, 1, NaN), "AssertionError");
+    assert.throwsError(() => assert.withinFactor(0.1, Infinity, Infinity), "AssertionError");
+  });
+
   context("ensureCalled", () => {
     should("ensureCalled should not fail if called", () => {
       const f = shoulda.ensureCalled();
