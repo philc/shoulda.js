@@ -29,6 +29,28 @@ const assert = {
     }
   },
 
+  withinEpsilon(epsilon, expected, actual) {
+    this._within(epsilon, expected, actual, false);
+  },
+
+  withinFactor(factor, expected, actual) {
+    this._within(factor, expected, actual, true);
+  },
+
+  _within(tolerance, expected, actual, relative) {
+    if (tolerance < 0 || ![tolerance, expected, actual].every(Number.isFinite)) {
+      this.fail("Expected finite numbers and a non-negative tolerance.");
+    }
+    if (expected === actual) return;
+
+    const difference = Math.abs(actual - expected);
+    const error = relative ? difference / Math.abs(expected) : difference;
+    if (error >= tolerance) {
+      const kind = relative ? "relative" : "absolute";
+      this.fail(`Expected ${expected}, got ${actual} (${kind} error ${error}, limit ${tolerance}).`);
+    }
+  },
+
   // We cannot name this function simply "throws", because it's a reserved JavaScript keyword.
   throwsError(expression, errorName) {
     try {

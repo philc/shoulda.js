@@ -125,8 +125,16 @@ These assertions are available on `assert`:
 * `isTrue`
 * `isFalse`
 * `equal`
+* `withinEpsilon(epsilon, expected, actual)` compares the absolute difference. For example,
+  `assert.withinEpsilon(1e-12, 0.3, 0.1 + 0.2)` passes.
+* `withinFactor(factor, expected, actual)` compares the difference relative to the magnitude of
+  `expected`. For example, `assert.withinFactor(0.01, 100, 100.5)` passes. When the expected value
+  is zero, only an exact match passes.
 * `throwsError(fn, errorName)`
 * `fail`
+
+Both tolerance assertions require finite numbers and a non-negative tolerance. Exact matches pass.
+Otherwise the error must be strictly less than the tolerance.
 
 ## Stubs
 
